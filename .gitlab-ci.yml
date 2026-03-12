@@ -1,0 +1,41 @@
+stages:          # List of stages for jobs, and their order of execution
+  - codeberg
+  - github
+
+codeberg-sync:
+  stage: codeberg
+  script:
+    - echo "Synching with Codeberg"
+    - rm -rf ~/plugins_bbn-historymistral
+    - mkdir ~/plugins_bbn-historymistral
+    - cd ~/plugins_bbn-historymistral
+    - git clone --bare git@git.bbn.so:bbn/historymistral.git .
+    - git remote add --mirror=fetch codeberg git@codeberg.org:bbn/historymistral.git
+    - git fetch git@git.bbn.so:bbn/historymistral.git master
+    - git fetch git@codeberg.org:bbn/historymistral.git master
+    - git push -f git@codeberg.org:bbn/historymistral.git master
+    - git push -f git@codeberg.org:bbn/historymistral.git --tags
+    - cd -
+    - rm -rf ~/plugins_bbn-historymistral
+    - echo "Codeberg synching finished !"
+  tags:
+    - codeberg
+github-sync:       # This job runs in the build stage, which runs first.
+  stage: github
+  script:
+    - echo "Synching with Github..."
+    - rm -rf ~/plugins_bbn-historymistral
+    - mkdir ~/plugins_bbn-historymistral
+    - cd ~/plugins_bbn-historymistral
+    - git clone --bare git@git.bbn.so:bbn/historymistral.git .
+    - git remote add --mirror=fetch github git@github.com:nabab/bbn-historymistral.git
+    - git fetch git@git.bbn.so:bbn/historymistral.git master
+    - git fetch git@github.com:nabab/bbn-historymistral.git master
+    - git push -f git@github.com:nabab/bbn-historymistral.git master
+    - git push -f git@github.com:nabab/bbn-historymistral.git --tags
+    - cd -
+    - rm -rf ~/plugins_bbn-historymistral
+    - echo "Github synching finished !"
+  tags:
+    - github
+
